@@ -17,10 +17,10 @@ nav a span { display: block; max-width: 100%; }
 .events h1 { margin: 4px 0 20px; color: #b4ff00; text-align: center; font-size: clamp(24px, 6vw, 32px); line-height: 1.3; }
 .events p { margin: 32px 0; text-align: center; font-size: 17px; font-weight: 700; line-height: 1.6; }
 .events h1 span, .events p span { display: block; }
-.events button { border: 0; color: #b4ff00; background: rgba(0, 0, 0, 0.2); font: inherit; font-weight: 700; cursor: pointer; transition: background-color 160ms ease; }
-.events button:hover { background-color: rgba(0, 0, 0, 0.4); }
+.events button, .subscribe a { border: 0; color: #b4ff00; background: rgba(0, 0, 0, 0.2); font: inherit; font-weight: 700; cursor: pointer; transition: background-color 160ms ease; }
+.events button:hover, .subscribe a:hover { background-color: rgba(0, 0, 0, 0.4); }
 .events button:disabled { background-color: transparent; opacity: 0.5; cursor: default; }
-.events button:focus-visible { outline: 2px solid #b4ff00; outline-offset: 2px; }
+.events button:focus-visible, .subscribe a:focus-visible { outline: 2px solid #b4ff00; outline-offset: 2px; }
 .week-nav { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 16px; text-align: center; }
 .week-nav[hidden] { display: none; }
 .week-nav > div { flex: 0 1 15em; min-width: 0; }
@@ -41,7 +41,12 @@ nav a span { display: block; max-width: 100%; }
 .day .time { color: #b4ff00; font-size: 13px; font-variant-numeric: tabular-nums; }
 .day .time:empty { display: none; }
 .day .title { font-weight: 700; overflow-wrap: anywhere; }
+.subscribe { margin-top: 32px; text-align: center; }
+.subscribe h2 { margin: 0 0 10px; color: #b4ff00; font-size: 17px; line-height: 1.5; }
+.subscribe h2 span { display: block; }
+.subscribe div { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.subscribe a { padding: 12px 20px; border-radius: 999px; font-size: 15px; text-decoration: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (max-width: 900px) { .week { grid-template-columns: minmax(0, 1fr); } .day { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); align-items: center; column-gap: 10px; min-height: 0; padding: 10px 12px; } .day h2 { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; column-gap: 6px; margin: 0; text-align: start; } .day .date { grid-area: 1 / 1 / span 2; margin: 0; } .day li { font-size: 15px; } }
 @media (max-width: 480px) { nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } nav a { padding: 12px 5px; gap: 4px; } .events { padding: 0 12px 40px; } .week-nav { gap: 10px; } .week-nav p { font-size: 16px; } }
-@media (prefers-reduced-motion: reduce) { nav a, .events button { transition: none; } }
+@media (prefers-reduced-motion: reduce) { nav a, .events button, .subscribe a { transition: none; } }

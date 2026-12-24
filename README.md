@@ -38,6 +38,7 @@ Edit the Drove destination in both docs/_redirects and the matching redirect HTM
 
 /events (docs/events.html) shows the public Google Calendar of The Space one week at a time, Sunday to Saturday, starting on the current week. It reads the calendar on every visit, so edits made in Google Calendar show up on the site within about a minute, with no deployment.
 
-- functions/api/calendar.js is a Cloudflare Pages Function that serves the calendar's public iCalendar feed at /api/calendar. Browsers cannot read the feed from Google directly. To show a different calendar, change CALENDAR_ID there and the Google Calendar link in docs/events.html. The calendar must be public.
+- functions/api/calendar.js is a Cloudflare Pages Function that serves the calendar's public iCalendar feed at /api/calendar. Browsers cannot read the feed from Google directly. To show a different calendar, change CALENDAR_ID there and the three calendar links in docs/events.html. The calendar must be public.
 - docs/events.js turns the feed into the week on screen and handles moving between weeks.
+- The links under the week let visitors add the calendar to their own. Google Calendar only accepts its link in a computer browser, not in its phone apps. The Apple Calendar link is a webcal subscription, which iPhone, iPad and Mac open directly.
 - docs/vendor/ical-2.2.1.min.js is an unmodified copy of ical.js 2.2.1 (https://github.com/kewisch/ical.js, MPL-2.0), which reads the feed and works out repeating events.
