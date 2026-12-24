@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>לוח אירועים - رزنامة الفعاليات - The Space</title>
+  <link rel="icon" href="/favicon.ico?v=43ebea7b" sizes="16x16 32x32 48x48">
+  <meta name="description" content="לוח האירועים של המרחב - رزنامة فعاليات المساحة">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://thespace.vip/events">
+  <meta property="og:title" content="לוח אירועים - رزنامة الفعاليات - The Space">
+  <meta property="og:description" content="לוח האירועים של המרחב - رزنامة فعاليات المساحة">
+  <meta property="og:image" content="https://thespace.vip/share.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Space logo in Arabic and Hebrew with an anchor on a purple background">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="events.js"></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="תפריט / القائمة" dir="rtl">
+      <a href="member">
+        <span lang="he" dir="rtl">דמי חברות</span>
+        <span lang="ar" dir="rtl">رسوم العضوية</span>
+      </a>
+      <a href="entry">
+        <span lang="he" dir="rtl">כניסה חד פעמית</span>
+        <span lang="ar" dir="rtl">للدخول مرة واحدة</span>
+      </a>
+      <a href="one">
+        <span lang="he" dir="rtl">תרומה חד פעמית</span>
+        <span lang="ar" dir="rtl">للتبرع مرة واحدة</span>
+      </a>
+      <a href="events" aria-current="page">
+        <span lang="he" dir="rtl">לוח אירועים</span>
+        <span lang="ar" dir="rtl">رزنامة الفعاليات</span>
+      </a>
+    </nav>
+  </header>
+  <main class="events">
+    <a class="home" href="./">
+      <img src="the-space.webp" alt="The Space - המרחב - المساحة" width="1600" height="1600">
+    </a>
+    <h1>
+      <span lang="he">לוח אירועים</span>
+      <span lang="ar">رزنامة الفعاليات</span>
+    </h1>
+    <div id="days" aria-busy="true"></div>
+    <p id="empty" hidden>
+      <span lang="he">אין אירועים קרובים</span>
+      <span lang="ar">ما في فعاليات قريبة</span>
+    </p>
+    <p id="error" hidden>
+      <span lang="he">לא הצלחנו לטעון את האירועים</span>
+      <span lang="ar">ما قدرنا نحمّل الفعاليات</span>
+      <a href="https://calendar.google.com/calendar/embed?src=cf07f8cb7a35f81b410fc1bcfe33e8559f1fa0f179f97f9e0ffbde4d1fd7ccdd%40group.calendar.google.com&amp;ctz=Asia%2FJerusalem">Google Calendar</a>
+    </p>
+  </main>
+  <template id="day-template">
+    <section class="day">
+      <h2>
+        <span lang="he"></span>
+        <span lang="ar"></span>
+      </h2>
+      <ul></ul>
+    </section>
+  </template>
+  <template id="event-template">
+    <li>
+      <span class="time" dir="ltr"></span>
+      <span class="title" dir="auto"></span>
+    </li>
+  </template>
+</body>
+</html>
