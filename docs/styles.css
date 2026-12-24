@@ -9,7 +9,7 @@ nav a:focus-visible { outline: 2px solid #b4ff00; outline-offset: -4px; }
 nav a span { display: block; max-width: 100%; }
 .page main { min-height: 0; min-width: 0; display: grid; place-items: center; }
 .page main img { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
-.events { width: min(100%, 640px); margin: 0 auto; padding: 0 16px 48px; color: #fff; }
+.events { width: min(100%, 1040px); margin: 0 auto; padding: 0 16px 48px; color: #fff; }
 .events a { color: #b4ff00; }
 .events .home { display: block; width: 120px; margin: 12px auto 0; border-radius: 50%; }
 .events .home img { display: block; width: 100%; height: auto; border-radius: 50%; }
@@ -17,13 +17,31 @@ nav a span { display: block; max-width: 100%; }
 .events h1 { margin: 4px 0 20px; color: #b4ff00; text-align: center; font-size: clamp(24px, 6vw, 32px); line-height: 1.3; }
 .events p { margin: 32px 0; text-align: center; font-size: 17px; font-weight: 700; line-height: 1.6; }
 .events h1 span, .events p span { display: block; }
-#days[aria-busy="true"]::before { content: ""; display: block; width: 32px; height: 32px; margin: 40px auto; border: 4px solid rgba(180, 255, 0, 0.25); border-top-color: #b4ff00; border-radius: 50%; animation: spin 800ms linear infinite; }
-.day { margin-top: 12px; padding: 14px 18px; border-radius: 14px; background: rgba(0, 0, 0, 0.2); }
-.day h2 { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 16px; margin: 0 0 6px; color: #b4ff00; font-size: 15px; line-height: 1.5; }
-.day ul { margin: 0; padding: 0; list-style: none; }
-.day li { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); column-gap: 10px; align-items: baseline; padding: 5px 0; font-size: 17px; line-height: 1.4; }
-.day .time { text-align: right; font-size: 15px; font-variant-numeric: tabular-nums; }
-.day .title { text-align: right; font-weight: 700; overflow-wrap: anywhere; }
+.events button { border: 0; color: #b4ff00; background: rgba(0, 0, 0, 0.2); font: inherit; font-weight: 700; cursor: pointer; transition: background-color 160ms ease; }
+.events button:hover { background-color: rgba(0, 0, 0, 0.4); }
+.events button:disabled { background-color: transparent; opacity: 0.5; cursor: default; }
+.events button:focus-visible { outline: 2px solid #b4ff00; outline-offset: 2px; }
+.week-nav { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 16px; text-align: center; }
+.week-nav[hidden] { display: none; }
+.week-nav > div { flex: 0 1 15em; min-width: 0; }
+.week-nav > button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; }
+.week-nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.week-nav p { margin: 0; color: #b4ff00; line-height: 1.5; }
+#this-week { margin-top: 6px; padding: 4px 14px; border-radius: 999px; font-size: 14px; }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.week[aria-busy="true"]::before { content: ""; grid-column: 1 / -1; width: 32px; height: 32px; margin: 40px auto; border: 4px solid rgba(180, 255, 0, 0.25); border-top-color: #b4ff00; border-radius: 50%; animation: spin 800ms linear infinite; }
+.day { min-height: 260px; padding: 12px 8px; border-radius: 14px; background: rgba(0, 0, 0, 0.2); }
+.day h2 { margin: 0 0 10px; color: #b4ff00; text-align: center; font-size: 13px; line-height: 1.4; }
+.day h2 span { display: block; }
+.day .date { width: 36px; margin: 4px auto 0; border-radius: 50%; text-align: center; font-size: 19px; line-height: 36px; }
+.day[aria-current="date"] .date { color: #6016ec; background: #b4ff00; }
+.day ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.day li { padding: 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.1); text-align: right; font-size: 14px; line-height: 1.35; }
+.day .time, .day .title { display: block; }
+.day .time { color: #b4ff00; font-size: 13px; font-variant-numeric: tabular-nums; }
+.day .time:empty { display: none; }
+.day .title { font-weight: 700; overflow-wrap: anywhere; }
 @keyframes spin { to { transform: rotate(360deg); } }
-@media (max-width: 480px) { nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } nav a { padding: 12px 5px; gap: 4px; } .events { padding: 0 12px 40px; } .day { padding: 12px 14px; } }
-@media (prefers-reduced-motion: reduce) { nav a { transition: none; } }
+@media (max-width: 900px) { .week { grid-template-columns: minmax(0, 1fr); } .day { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); align-items: center; column-gap: 10px; min-height: 0; padding: 10px 12px; } .day h2 { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; column-gap: 6px; margin: 0; text-align: start; } .day .date { grid-area: 1 / 1 / span 2; margin: 0; } .day li { font-size: 15px; } }
+@media (max-width: 480px) { nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } nav a { padding: 12px 5px; gap: 4px; } .events { padding: 0 12px 40px; } .week-nav { gap: 10px; } .week-nav p { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { nav a, .events button { transition: none; } }

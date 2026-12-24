@@ -48,11 +48,24 @@
       <span lang="he">לוח אירועים</span>
       <span lang="ar">رزنامة الفعاليات</span>
     </h1>
-    <div id="days" aria-busy="true"></div>
-    <p id="empty" hidden>
-      <span lang="he">אין אירועים קרובים</span>
-      <span lang="ar">ما في فعاليات قريبة</span>
-    </p>
+    <div id="week-nav" class="week-nav" hidden>
+      <button id="previous-week" type="button" aria-label="השבוע הקודם / الأسبوع اللي قبل">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <div>
+        <p id="week-label">
+          <span lang="he"></span>
+          <span lang="ar"></span>
+        </p>
+        <button id="this-week" type="button">
+          <span lang="he">השבוע</span> · <span lang="ar">هالأسبوع</span>
+        </button>
+      </div>
+      <button id="next-week" type="button" aria-label="השבוע הבא / الأسبوع الجاي">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+    </div>
+    <div id="week" class="week" aria-busy="true"></div>
     <p id="error" hidden>
       <span lang="he">לא הצלחנו לטעון את האירועים</span>
       <span lang="ar">ما قدرنا نحمّل الفعاليات</span>
@@ -64,6 +77,7 @@
       <h2>
         <span lang="he"></span>
         <span lang="ar"></span>
+        <span class="date"></span>
       </h2>
       <ul></ul>
     </section>

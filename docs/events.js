@@ -4,8 +4,9 @@ const FEED_URL = "api/calendar";
 
 // Events are shown in the venue's local time, wherever the visitor is.
 const TIME_ZONE = "Asia/Jerusalem";
-const DAYS_AHEAD = 60;
-const DAY_MS = 24 * 60 * 60 * 1000;
+// The Intl locale of each language on the page: Hebrew, and Palestinian
+// Arabic with the same digits as Hebrew.
+const LOCALES = { he: "he", ar: "ar-PS-u-nu-latn" };
 
 // The en-CA date format is YYYY-MM-DD, so day keys compare and sort as text.
 const dayKeyFormat = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE });
@@ -14,18 +15,28 @@ const timeFormat = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",
   minute: "2-digit",
 });
-// Day labels are made from a day key read as a UTC date.
-const dayLabelOptions = {
-  timeZone: "UTC",
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-};
-const dayLabelFormats = {
-  he: new Intl.DateTimeFormat("he", dayLabelOptions),
-  // Palestinian Arabic month names, with the same digits as the Hebrew label.
-  ar: new Intl.DateTimeFormat("ar-PS-u-nu-latn", dayLabelOptions),
-};
+const weekdayFormats = dayFormats({ weekday: "long" });
+const monthFormats = dayFormats({ month: "long", year: "numeric" });
+
+// A format per page language for day keys, which are read as UTC dates.
+function dayFormats(options) {
+  return Object.entries(LOCALES).map(([language, locale]) => [
+    language,
+    new Intl.DateTimeFormat(locale, { timeZone: "UTC", ...options }),
+  ]);
+}
+
+// The day key that is `count` days after a day key.
+function addDays(day, count) {
+  const date = new Date(day);
+  date.setUTCDate(date.getUTCDate() + count);
+  return date.toISOString().slice(0, 10);
+}
+
+// The Sunday that starts the week of a day.
+function weekStart(day) {
+  return addDays(day, -new Date(day).getUTCDay());
+}
 
 // The day (YYYY-MM-DD) a calendar time falls on at the venue.
 function dayKey(time) {
@@ -66,9 +77,8 @@ function occurrencesOf(event, lastDay) {
   return occurrences;
 }
 
-// Reads the calendar feed into one entry per event per listed day, for the
-// days firstDay to lastDay, in display order.
-function listEntries(feedText, firstDay, lastDay) {
+// Reads the calendar feed into its events.
+function readEvents(feedText) {
   const calendar = new ICAL.Component(ICAL.parse(feedText));
   const vevents = calendar.getAllSubcomponents("vevent");
   const uidOf = (vevent) => vevent.getFirstPropertyValue("uid");
@@ -78,7 +88,7 @@ function listEntries(feedText, firstDay, lastDay) {
   const edits = vevents.filter(isEdit);
   const mains = vevents.filter((vevent) => !isEdit(vevent));
   const mainUids = new Set(mains.map(uidOf));
-  const events = [
+  return [
     ...mains.map((main) => {
       const exceptions = edits.filter((edit) => uidOf(edit) === uidOf(main));
       return new ICAL.Event(main, { exceptions });
@@ -88,7 +98,11 @@ function listEntries(feedText, firstDay, lastDay) {
       .filter((edit) => !mainUids.has(uidOf(edit)))
       .map((edit) => new ICAL.Event(edit)),
   ];
+}
 
+// One entry per event per listed day, for the days firstDay to lastDay, in
+// display order.
+function listEntries(events, firstDay, lastDay) {
   const entries = [];
   for (const event of events) {
     for (const { item, startDate, endDate } of occurrencesOf(event, lastDay)) {
@@ -124,52 +138,79 @@ function timeLabel({ start, end }) {
   return from === to ? from : `${from}–${to}`;
 }
 
-// Adds a card per day to the page. The entries must be in display order.
-function renderDays(entries, container) {
-  const dayTemplate = document.getElementById("day-template");
-  const eventTemplate = document.getElementById("event-template");
-  let lastDay;
-  let eventList;
-  for (const entry of entries) {
-    if (entry.day !== lastDay) {
-      lastDay = entry.day;
-      const dayCard = dayTemplate.content.cloneNode(true);
-      const date = new Date(entry.day);
-      for (const [language, format] of Object.entries(dayLabelFormats)) {
-        dayCard.querySelector(`h2 [lang="${language}"]`).textContent =
-          format.format(date);
-      }
-      eventList = dayCard.querySelector("ul");
-      container.append(dayCard);
-    }
-    const eventRow = eventTemplate.content.cloneNode(true);
-    eventRow.querySelector(".time").textContent = timeLabel(entry);
-    eventRow.querySelector(".title").textContent = entry.title;
-    eventList.append(eventRow);
+// Fills the Hebrew and Arabic parts of a label, each from its own format.
+function setLabels(label, formats, textFrom) {
+  for (const [language, format] of formats) {
+    label.querySelector(`[lang="${language}"]`).textContent = textFrom(format);
   }
 }
 
-async function showEvents() {
-  const container = document.getElementById("days");
+// Shows the week that starts on firstDay: its month, and a column per day
+// with that day's events.
+function renderWeek(events, firstDay) {
+  const days = Array.from({ length: 7 }, (_, index) =>
+    addDays(firstDay, index),
+  );
+  const entries = listEntries(events, days[0], days[6]);
+  const today = dayKeyFormat.format(Date.now());
+  const dayTemplate = document.getElementById("day-template");
+  const eventTemplate = document.getElementById("event-template");
+
+  // A week that spans two months is labelled with both.
+  setLabels(document.getElementById("week-label"), monthFormats, (format) =>
+    format.formatRange(new Date(days[0]), new Date(days[6])),
+  );
+  const dayColumns = days.map((day) => {
+    const dayColumn = dayTemplate.content.cloneNode(true);
+    setLabels(dayColumn, weekdayFormats, (format) =>
+      format.format(new Date(day)),
+    );
+    dayColumn.querySelector(".date").textContent = Number(day.slice(-2));
+    if (day === today) {
+      dayColumn.querySelector(".day").setAttribute("aria-current", "date");
+    }
+    for (const entry of entries.filter((entry) => entry.day === day)) {
+      const eventCard = eventTemplate.content.cloneNode(true);
+      eventCard.querySelector(".time").textContent = timeLabel(entry);
+      eventCard.querySelector(".title").textContent = entry.title;
+      dayColumn.querySelector("ul").append(eventCard);
+    }
+    return dayColumn;
+  });
+  document.getElementById("week").replaceChildren(...dayColumns);
+}
+
+async function showCalendar() {
+  const week = document.getElementById("week");
   try {
     const response = await fetch(FEED_URL);
     if (!response.ok) {
       throw new Error(`Calendar feed request failed: ${response.status}`);
     }
-    const now = Date.now();
-    const entries = listEntries(
-      await response.text(),
-      dayKeyFormat.format(now),
-      dayKeyFormat.format(now + DAYS_AHEAD * DAY_MS),
-    );
-    renderDays(entries, container);
-    document.getElementById("empty").hidden = entries.length > 0;
+    const events = readEvents(await response.text());
+    const thisWeek = weekStart(dayKeyFormat.format(Date.now()));
+    const thisWeekButton = document.getElementById("this-week");
+    let shownWeek;
+    const showWeek = (firstDay) => {
+      shownWeek = firstDay;
+      renderWeek(events, firstDay);
+      thisWeekButton.disabled = firstDay === thisWeek;
+    };
+    document
+      .getElementById("previous-week")
+      .addEventListener("click", () => showWeek(addDays(shownWeek, -7)));
+    document
+      .getElementById("next-week")
+      .addEventListener("click", () => showWeek(addDays(shownWeek, 7)));
+    thisWeekButton.addEventListener("click", () => showWeek(thisWeek));
+    showWeek(thisWeek);
+    document.getElementById("week-nav").hidden = false;
   } catch (error) {
     console.error(error);
     document.getElementById("error").hidden = false;
   } finally {
-    container.setAttribute("aria-busy", "false");
+    week.setAttribute("aria-busy", "false");
   }
 }
 
-showEvents();
+showCalendar();
